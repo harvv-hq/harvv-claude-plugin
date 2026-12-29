@@ -13,7 +13,7 @@ Two commands in Claude Code (the first registers the marketplace, once per machi
 /plugin install harvv@harvv-claude-plugin
 ```
 
-> **Where this works:** the `claude` terminal CLI, the VS Code / JetBrains extensions, the desktop app's **Code** tab, and claude.ai/code. If you see "/plugin isn't available in this environment", you're in a chat surface (claude.ai chat or the desktop chat tab): switch to one of the above.
+> **Where this works:** Claude Code in your terminal, and JetBrains, which runs Claude Code in its own terminal. Installed that way, the plugin is also there in VS Code and in the desktop app's local sessions on the same computer. For claude.ai/code, add it to your account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins) instead. If you see "/plugin isn't available in this environment", run the two commands in the terminal.
 
 **No plugin system? Use plain skills instead.** Copy the folders from this repo's `skills/` directory into your project's `.claude/skills/`. The commands then load on every Claude Code surface, with no marketplace needed:
 
