@@ -27,8 +27,8 @@ Output for the decider named in `about_this_client` (or the reader the person na
 ## 3. Monthly search report
 
 Cadence: first Monday (or first weekday) of the month. Needs: Search Console connected for 30+ days.
-Tools: `get_search_console` (days 28), `get_keyword_opportunities`, `get_seo_insights`, `get_keyword_volume` for the top 5 opportunities with the business's location.
-Output: brand vs non-brand clicks separately, striking-distance pages, CTR leaks as pages to test (state query_coverage; never claim the cause), three content topics with volume, on-page fixes by page.
+Tools: `get_search_console` (it reads the last 28 days Harvv has synced; it takes no `days` argument, and an unknown argument is refused), `get_keyword_opportunities` (it carries the search volumes Harvv already holds), `get_seo_insights`. Do not look the site's own searches up with `get_keyword_volume` in a scheduled run: they are the customer's Google data, and Harvv sends one out only when a person asks about it by name.
+Output: brand vs non-brand clicks separately, striking-distance pages, CTR leaks as pages to test (state query_coverage; never claim the cause), three content topics, with volume where Harvv holds it, on-page fixes by page.
 
 ## 4. Speed check
 

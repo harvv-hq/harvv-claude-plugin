@@ -20,7 +20,7 @@ Every call is `POST https://harvv.com/v1/tools/<tool>` with the tool's arguments
 
 ## Instructions
 
-1. Get the API key from user config or ask the user
+1. Resolve the API key as above
 2. Fetch sites list, then issues for the requested site
 
 Run this command to fetch issues:
@@ -43,8 +43,8 @@ curl -s -X POST "https://harvv.com/v1/tools/get_issues" \
 
 3. Display the issues in a clear format:
    - Issue title (first sentence of description)
-   - Status (Open, Quoted, Approved, Fixing, Verifying, Fixed)
-   - Visitors affected and percentage
+   - Status (Open, Quoted, Approved, Fixing, In QA, Verifying, Fixed)
+   - Sessions affected
    - Fix suggestion if available
    - Link to full dashboard view
 
@@ -67,7 +67,7 @@ Tell the user:
 Present issues as a prioritized list, grouped by severity:
 
 **HIGH IMPACT**
-- #123: "Product title links are not clickable" — 847 visitors affected (12%)
+- #123: "Product title links are not clickable", 847 sessions affected
   Fix: Make the `<a>` tag wrap the full product card...
   [View in Harvv →](https://harvv.com/newdashboardui#/site/xxx/issue/123)
 

@@ -28,7 +28,7 @@ curl -s -X POST "https://harvv.com/v1/tools/list_my_sites" \
   -H "Authorization: Bearer $HARVV_API_KEY" -H "Content-Type: application/json" \
   -d '{}' | python3 -m json.tool
 
-# For the site in $ARGUMENTS (or each site): traffic, friction and open findings, last 30 days
+# For the site in $ARGUMENTS (or each site): traffic and click totals for the last 30 days, then the open findings, whatever their age
 curl -s -X POST "https://harvv.com/v1/tools/get_traffic_summary" \
   -H "Authorization: Bearer $HARVV_API_KEY" -H "Content-Type: application/json" \
   -d '{"site_id": "SITE_ID", "days": 30}' | python3 -m json.tool
@@ -44,18 +44,17 @@ curl -s -X POST "https://harvv.com/v1/tools/get_issues" \
 
 ### Report Format
 
-**Site Health Score**: X/100 (based on dead click rate, rage click rate, scroll depth)
+Use only numbers the answers carry, each with the days it covers. Do not work out a score: these answers do not carry one.
 
 **Top Conversion Blockers:**
-1. Element X gets clicked 47 times/day but does nothing (dead click)
+1. Element X gets clicks but does nothing (dead click), N sessions affected
    → Users expect this to be interactive. Fix: [specific suggestion]
-2. Users rage-click on Y — 12 frustrated sessions/day
+2. Users rage-click on Y, N sessions affected
    → This element is broken or too slow. Fix: [specific suggestion]
 
 **Behavioral Patterns:**
-- Average scroll depth: X% (anything under 50% means users aren't seeing your CTAs)
-- Dead click rate: X per session (above 2 = significant friction)
-- Rage click rate: X per session (any rage clicks = broken UX)
+- Sessions in the window, and the share on mobile
+- Dead clicks and rage clicks in the window, next to that number of sessions
 
 **Quick Wins (fix these first):**
 1. [Highest impact issue with fix suggestion]

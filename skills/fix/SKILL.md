@@ -50,9 +50,8 @@ curl -s -X POST "https://harvv.com/v1/tools/verify_finding" \
 
 6. After applying the fix, tell the user:
    - What was changed and why
-   - "The fix has been applied. Deploy your changes and Harvv will verify the fix automatically."
+   - "The fix has been applied. Deploy your changes, then set the issue to In QA in Harvv. About a week later Harvv compares the numbers from before and after."
    - "Track progress at: https://harvv.com/newdashboardui#/site/SITE_ID/issue/ISSUE_ID"
-   - Suggest marking the issue as "Fixing" in Harvv
 
 ## If no issue ID provided
 

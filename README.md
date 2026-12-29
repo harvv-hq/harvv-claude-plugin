@@ -1,4 +1,4 @@
-# Harvv — Claude Code Plugin
+# Harvv plugin for Claude Code
 
 Detect dead clicks, rage clicks, and conversion killers on your website. One pixel, AI-powered fix suggestions, delivered right in your editor.
 
@@ -13,16 +13,16 @@ Two commands in Claude Code (the first registers the marketplace, once per machi
 /plugin install harvv@harvv-claude-plugin
 ```
 
-> **Where this works:** the `claude` terminal CLI, the VS Code / JetBrains extensions, the desktop app's **Code** tab, and claude.ai/code. If you see "/plugin isn't available in this environment", you're in a chat surface (claude.ai chat or the desktop chat tab) — switch to one of the above.
+> **Where this works:** the `claude` terminal CLI, the VS Code / JetBrains extensions, the desktop app's **Code** tab, and claude.ai/code. If you see "/plugin isn't available in this environment", you're in a chat surface (claude.ai chat or the desktop chat tab): switch to one of the above.
 
-**No plugin system? Use plain skills instead.** Copy the four folders from this repo's `skills/` directory into your project's `.claude/skills/` — the commands load on every Claude Code surface with no marketplace needed:
+**No plugin system? Use plain skills instead.** Copy the folders from this repo's `skills/` directory into your project's `.claude/skills/`. The commands then load on every Claude Code surface, with no marketplace needed:
 
 ```bash
 git clone https://github.com/harvv-hq/harvv-claude-plugin /tmp/harvv-plugin
 mkdir -p .claude/skills && cp -R /tmp/harvv-plugin/skills/* .claude/skills/
 ```
 
-(With plain skills the commands are `/install`, `/issues`, `/fix`, `/why` — no `harvv:` prefix.)
+(With plain skills the commands are `/install`, `/issues`, `/fix`, `/why` and `/setup`, without the `harvv:` prefix.)
 
 ## Setup
 
@@ -37,15 +37,14 @@ The plugin works in two stages:
 Claude will:
 1. Detect your project type (Next.js, Shopify, WordPress, React, etc.)
 2. Ask for your email
-3. Create a free Harvv account + site + pixel key automatically
+3. Register your site with Harvv (free) and get its pixel key
 4. Inject the pixel into the right file for your project
-5. Send you a welcome email with a magic link to set your password
 
-### Stage 2: API key (usually automatic)
+Harvv then emails you a link that opens your dashboard and confirms the site is yours. Open it the same day: the link works for 24 hours (20 minutes if you already have an account), and a site nobody confirms stops recording after 7 days.
 
-`/harvv:install` does not make a key: Harvv emails you a link that opens your dashboard. Once signed in, make a key:
+### Stage 2: API key
 
-If you already had a Harvv account, create a key once:
+The other commands read your data, so they need a key. Sign in from that email, or to the account you already have, and make one once:
 
 1. In Harvv, open Settings, Integrations, API keys, and pick Read only
 2. Click "Create key" and copy the `hk_live_xxx` key
@@ -56,50 +55,54 @@ If you already had a Harvv account, create a key once:
 | Command | What it does | API key required |
 |---------|-------------|:----:|
 | `/harvv:install` | Install the pixel into your project. Auto-detects Next.js, Shopify, WordPress, React, Vue, static HTML, and more. | No |
-| `/harvv:issues` | List all detected UX issues on your site(s). Shows status, impact, and fix suggestions. | Yes |
+| `/harvv:issues` | List the top UX issues on your site(s), with status, sessions affected and fix suggestions. | Yes |
 | `/harvv:fix 123` | Fetch issue #123, find the relevant element in your codebase, and apply an AI-generated fix. | Yes |
 | `/harvv:why` | Full conversion diagnosis. Shows exactly where users get stuck with prioritized quick wins. | Yes |
 | `/harvv:setup` | Onboarding: checks what Harvv has observed (pixel, Shopify checkout pixel, GA4, Search Console, Slack), collects what only you know, and turns "send me this every Monday" into a scheduled task. Needs the Harvv MCP connector, not the API key. Also runs in claude.ai as `harvv-setup.skill` from harvv.com/docs/claude-skill. | No (MCP) |
 
 ## What Harvv detects
 
-- **Dead clicks** — users clicking elements that do nothing
-- **Rage clicks** — frustrated repeated clicking on the same element
-- **Scroll drop-offs** — where users stop scrolling
-- **Hover hesitation** — users hovering on CTAs but not clicking
-- **Form friction** — abandoned form fields
-- **Slow network requests** — API calls killing your page speed
-- **Layout issues** — nav wrapping, content offset, horizontal overflow
-- **Conversion blockers** — pricing cards that look clickable but aren't
+- **Dead clicks**: users clicking elements that do nothing
+- **Rage clicks**: frustrated repeated clicking on the same element
+- **Scroll drop-offs**: where users stop scrolling
+- **Hover hesitation**: users hovering on buttons but not clicking
+- **Form friction**: abandoned form fields
+- **Slow network requests**: API calls that slow your pages down
+- **Layout issues**: nav wrapping, content offset, horizontal overflow
+- **Conversion blockers**: pricing cards that look clickable but aren't
 
 ## Configuration
 
-This plugin stores one sensitive setting via Claude Code's `userConfig`:
+The commands read one setting from your environment:
 
 | Setting | Description | Required |
 |---------|-------------|----------|
-| `harvv_api_key` | Your Harvv API key (format: `hk_live_xxx`, Read only is enough). Made in Harvv under Settings, Integrations, API keys. | Only for `/harvv:issues`, `/harvv:fix`, `/harvv:why` |
+| `HARVV_API_KEY` | Your Harvv API key (format: `hk_live_xxx`, Read only is enough). Made in Harvv under Settings, Integrations, API keys. | Only for `/harvv:issues`, `/harvv:fix`, `/harvv:why` |
+
+Claude Code may also ask for this key when you install the plugin. You can leave that empty: it goes into Claude Code's own credential store, which the commands can't read, so they use `HARVV_API_KEY` or ask you.
 
 The API key authenticates calls to `https://harvv.com/v1/tools/<tool>`, the same tools and answers as the Harvv MCP connector, metered with the same Credits. See the [API docs](https://harvv.com/docs/api) for details.
 
 ## Privacy & Security
 
-**The Harvv pixel captures zero PII:**
-- No cookies
-- No session recordings
-- No personal data (names, emails, form values, URLs with query strings)
-- Only anonymous behavioral signals (click positions, scroll depth, hover durations, element identifiers)
-- First-party cookies only (no cross-site tracking)
+**What the Harvv pixel records, and what it doesn't:**
+- It records how people use your pages: clicks, scroll depth, hovers, errors, page speed, and which element was used. It also records orders (value and products), country, device, and where the visit came from.
+- It takes no names, email addresses, phone numbers, form field values, typed text or session recordings.
+- The pixel sets first-party cookies: a random visitor ID kept for 2 years, plus short session cookies. It mirrors them in the browser's local storage. Privacy laws treat that ID as personal data.
+- Harvv receives each visitor's IP address to limit abuse, check for bots and look up the country. It is not stored with events. Our load balancer's security log keeps it for 400 days.
+- No selling of data. No advertising use. No cross-site tracking.
+- Whether your site needs a consent banner depends on the laws that cover your visitors. In the EU and UK it does. By default, a new site sends nothing for visitors in Europe until they say yes in that banner.
+- The full policy: https://harvv.com/privacy
 
 **The API key:**
-- Stored via Claude Code's secure `userConfig` system (never logged)
-- Scoped to read-only access for your sites only
+- The commands read it from `HARVV_API_KEY` in your environment, or ask you for it. A key you type into the chat stays in that conversation, so the variable is the safer choice
+- Reaches your own sites only. Pick Read only when you make it: this plugin needs no more
 - Revocable at any time in Harvv under Settings, Integrations, API keys
 
-**What this plugin sends to Harvv's API:**
-- Your email (during `/harvv:install` only, to create the account)
-- Your project's domain (during `/harvv:install` only)
+**What this plugin sends to Harvv:**
+- Your email, your site's domain and the project type, such as Next.js (during `/harvv:install` only)
 - Your API key (in the `Authorization` header, for `/harvv:issues`, `/harvv:fix`, `/harvv:why`)
+- What you tell `/harvv:setup`: your role, notes about your business or client, its names and its goal (through the Harvv MCP connector). It reads each one back to you and saves it only after you agree
 
 **What this plugin does NOT send:**
 - Your source code
@@ -108,12 +111,12 @@ The API key authenticates calls to `https://harvv.com/v1/tools/<tool>`, the same
 
 ## How it works
 
-1. **Install** — `/harvv:install` injects a single `<script>` tag into your project's HTML. The pixel loads asynchronously (it never blocks rendering); its current size is published at https://harvv.com/public/facts.
-2. **Capture** — Once deployed, the pixel captures 50+ behavioral signals from real visitors (anonymous, no PII).
-3. **Detect** — Harvv's AI detection engine analyzes the data every hour and flags UX issues with statistical confidence thresholds.
-4. **Query** — `/harvv:issues` pulls the detected issues via API and shows them in your terminal.
-5. **Fix** — `/harvv:fix 123` reads a specific issue, searches your codebase for the affected element, and applies a code fix with Claude.
-6. **Verify** — Harvv automatically measures before/after metrics to confirm the fix worked.
+1. **Install**: `/harvv:install` adds a single `<script>` tag to your project's HTML. The pixel loads asynchronously (it never blocks rendering); its current size is published at https://harvv.com/public/facts.
+2. **Capture**: once deployed, the pixel records 50+ behavioral signals from real visitors.
+3. **Detect**: Harvv checks the data several times a day and flags UX issues once enough visits show them.
+4. **Query**: `/harvv:issues` pulls the detected issues via API and shows them in your terminal.
+5. **Fix**: `/harvv:fix 123` reads a specific issue, searches your codebase for the affected element, and applies a code fix with Claude.
+6. **Verify**: once your fix is live, set the issue to In QA in Harvv. About a week later Harvv compares the numbers from before and after, so you can see whether it helped.
 
 ## Example usage
 
@@ -122,29 +125,28 @@ The API key authenticates calls to `https://harvv.com/v1/tools/<tool>`, the same
 > /harvv:install
 ✔ Detected Next.js project
 ✔ Enter your email: you@example.com
-✔ Account created. Pixel key: abc123def456
+✔ Site registered. Pixel key: a1b2c3d4e5f60718
 ✔ Injected into app/layout.tsx
-📊 Dashboard: https://harvv.com/newdashboardui
+✔ Check your email for the link to your dashboard
 
 # After some traffic, check what's broken
 > /harvv:issues
-Site: example.com — 3 issues detected
+Site: example.com, 3 issues detected
 
 #142 [open] Product title links are not clickable
-  847 visitors affected (12% of total)
+  847 sessions affected
   Fix: Wrap the <h3> in an <a> tag...
   View: https://harvv.com/newdashboardui#/site/xxx/issue/142
 
 #143 [open] Pricing card body triggers no action
-  412 visitors affected
+  412 sessions affected
   ...
 
 # Apply the fix
 > /harvv:fix 142
 ✔ Found element in components/ProductCard.tsx:24
 ✔ Applied fix: wrapped h3 in <Link> component
-✔ Marked issue as "fixing" in Harvv
-Deploy your changes and Harvv will verify the fix.
+Deploy your changes, then set the issue to In QA in Harvv to compare before and after.
 ```
 
 ## Links
@@ -158,4 +160,4 @@ Deploy your changes and Harvv will verify the fix.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE)
+MIT, see [LICENSE](./LICENSE)
